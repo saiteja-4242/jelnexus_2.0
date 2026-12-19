@@ -1,0 +1,26 @@
+# Local SQLite database (may contain personal test data — do NOT commit)
+jalnexus.db
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Local secrets & environment files
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Editor & OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Temporary pre-change backup
+app_pre_changes_backup.py
