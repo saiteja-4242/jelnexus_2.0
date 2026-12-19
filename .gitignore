@@ -12,15 +12,17 @@ __pycache__/
 venv/
 env/
 
-# Local secrets & environment files
+# Local secrets, environment & generated demo credentials
 .env
 .env.*
 .streamlit/secrets.toml
+.streamlit/demo_credentials.json
 
 # Editor & OS files
 .vscode/
 .DS_Store
 Thumbs.db
 
-# Temporary pre-change backup
+# Local backups
 app_pre_changes_backup.py
+app_pre_redesign_backup.py

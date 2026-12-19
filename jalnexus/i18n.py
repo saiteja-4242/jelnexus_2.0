@@ -1,0 +1,68 @@
+"""Lightweight English / Telugu (తెలుగు) UI translation helper."""
+
+TRANSLATIONS = {
+    "en": {
+        "overview": "Overview",
+        "submit_complaint": "Submit Water Complaint",
+        "track_complaint": "Track Complaint",
+        "my_complaints": "My Complaints",
+        "nearby_sources": "Nearby Water Sources",
+        "profile": "Citizen Profile",
+        "logout": "Sign Out",
+        "complaints_mgmt": "Complaint Management",
+        "water_sources": "Water Source Management",
+        "source_matching": "Source Matching & Proposals",
+        "analytics": "Analytics",
+        "district_overview": "District Overview",
+        "area_insights": "Area-wise Shortage Insights",
+        "approvals": "Allocation Approvals",
+        "activity_monitor": "Officer Activity Monitor",
+        "oversight": "Complaints & Sources",
+        "user_directory": "User & Role Directory",
+        "pending": "Pending",
+        "in_progress": "In Progress",
+        "resolved": "Resolved",
+        "submit_btn": "Submit Complaint",
+        "search_ticket": "Search Ticket ID",
+        "required_litres": "Required Water (Litres)",
+        "area_label": "Village / Area / Locality",
+        "category_label": "Shortage Category",
+        "urgency_label": "Urgency Level",
+        "description_label": "Complaint Description",
+    },
+    "te": {
+        "overview": "సారాంశం (Overview)",
+        "submit_complaint": "నీటి ఫిర్యాదు నమోదు",
+        "track_complaint": "ఫిర్యాదు స్థితి ట్రాక్",
+        "my_complaints": "నా ఫిర్యాదులు",
+        "nearby_sources": "సమీప నీటి వనరులు",
+        "profile": "పౌర ప్రొఫైల్",
+        "logout": "లాగ్ అవుట్",
+        "complaints_mgmt": "ఫిర్యాదుల నిర్వహణ",
+        "water_sources": "నీటి వనరుల నిర్వహణ",
+        "source_matching": "వనరుల సరిపోలిక & ప్రతిపాదనలు",
+        "analytics": "విశ్లేషణలు (Analytics)",
+        "district_overview": "జిల్లా సారాంశం",
+        "area_insights": "ప్రాంతాల వారీ నీటి కొరత",
+        "approvals": "కేటాయింపు ఆమోదాలు",
+        "activity_monitor": "అధికారుల కార్యాచరణ",
+        "oversight": "ఫిర్యాదులు & వనరులు",
+        "user_directory": "వినియోగదారులు & పాత్రలు",
+        "pending": "పెండింగ్",
+        "in_progress": "పురోగతిలో",
+        "resolved": "పరిష్కరించబడింది",
+        "submit_btn": "ఫిర్యాదు సమర్పించు",
+        "search_ticket": "టికెట్ ID శోధించండి",
+        "required_litres": "అవసరమైన నీరు (లీటర్లు)",
+        "area_label": "గ్రామం / ప్రాంతం పేరు",
+        "category_label": "సమస్య రకం",
+        "urgency_label": "అత్యవసర స్థాయి",
+        "description_label": "సమస్య వివరణ",
+    },
+}
+
+
+def t(key: str, lang: str = "en") -> str:
+    return TRANSLATIONS.get(lang, TRANSLATIONS["en"]).get(
+        key, TRANSLATIONS["en"].get(key, key)
+    )
