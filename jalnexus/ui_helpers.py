@@ -43,6 +43,7 @@ def render_sidebar_shell(user: dict, nav_items: list[tuple[str, str, str]], defa
     valid_keys = [k for k, _, _ in nav_items]
     if st.session_state.get(session_key) not in valid_keys:
         st.session_state[session_key] = default_tab
+    active = st.session_state[session_key]
 
     initials = "".join(part[0] for part in user["full_name"].split()[:2]).upper() or "U"
     role_label = ROLE_LABELS.get(user["role"], user["role"].title())
@@ -51,12 +52,22 @@ def render_sidebar_shell(user: dict, nav_items: list[tuple[str, str, str]], defa
     unread_count = sum(1 for n in notifs if not n["is_read"])
 
     with st.sidebar:
-        st.markdown(
-            f'<a href="?page=home" target="_self" class="jn-brand-link" '
-            f'style="padding:0.2rem 0 0.75rem 0;" title="Go to JalNexus Home">'
-            f'{brand_logo_html(26)}<span>Jal<span class="accent">Nexus</span></span></a>',
-            unsafe_allow_html=True,
-        )
+        with st.container(key="jn_sb_brand"):
+            b_logo, b_btn = st.columns([0.22, 0.78], gap="small")
+            with b_logo:
+                st.markdown(
+                    f'<div style="padding-top:0.35rem;display:flex;align-items:center;">{brand_logo_html(28)}</div>',
+                    unsafe_allow_html=True,
+                )
+            with b_btn:
+                st.button(
+                    "JalNexus",
+                    key=f"sb_brand_home_{user['role']}",
+                    width="stretch",
+                    help="Return to your dashboard home",
+                    on_click=navigate_to,
+                    kwargs={"page": user["role"], "tab": default_tab, "rerun": False},
+                )
 
         st.markdown(
             f"""
@@ -96,22 +107,26 @@ def render_sidebar_shell(user: dict, nav_items: list[tuple[str, str, str]], defa
         active = st.session_state[session_key]
         for tab_key, icon, label in nav_items:
             is_active = tab_key == active
-            if st.button(
+            st.button(
                 f"{icon}  {label}",
                 key=f"sb_nav_{user['role']}_{tab_key}",
                 type="primary" if is_active else "secondary",
                 width="stretch",
-            ):
-                navigate_to(user["role"], tab=tab_key)
+                on_click=navigate_to,
+                kwargs={"page": user["role"], "tab": tab_key, "rerun": False},
+            )
 
         st.markdown("<hr style='margin:0.7rem 0;border:none;border-top:1px solid #E2E8F0;'/>", unsafe_allow_html=True)
 
         if unread_count > 0:
             st.caption(f"🔔 **{unread_count}** unread notification(s)")
 
-        if st.button(f"🚪  {t('logout', lang)}", width="stretch", key=f"sb_logout_{user['role']}"):
-            logout_user()
-            st.rerun()
+        st.button(
+            f"🚪  {t('logout', lang)}",
+            width="stretch",
+            key=f"sb_logout_{user['role']}",
+            on_click=logout_user,
+        )
 
     return st.session_state[session_key]
 

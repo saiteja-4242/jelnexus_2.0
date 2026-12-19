@@ -81,14 +81,30 @@ def render_citizen_dashboard() -> None:
         st.markdown("<div style='height:0.6rem;'></div>", unsafe_allow_html=True)
         q1, q2, q3 = st.columns(3)
         with q1:
-            if st.button(f"➕ {t('submit_complaint', lang)}", type="primary", width="stretch"):
-                navigate_to("citizen", tab="submit")
+            st.button(
+                f"➕ {t('submit_complaint', lang)}",
+                type="primary",
+                width="stretch",
+                key="citizen_quick_submit",
+                on_click=navigate_to,
+                kwargs={"page": "citizen", "tab": "submit", "rerun": False},
+            )
         with q2:
-            if st.button(f"🔍 {t('track_complaint', lang)}", width="stretch"):
-                navigate_to("citizen", tab="track")
+            st.button(
+                f"🔍 {t('track_complaint', lang)}",
+                width="stretch",
+                key="citizen_quick_track",
+                on_click=navigate_to,
+                kwargs={"page": "citizen", "tab": "track", "rerun": False},
+            )
         with q3:
-            if st.button(f"💧 {t('nearby_sources', lang)}", width="stretch"):
-                navigate_to("citizen", tab="sources")
+            st.button(
+                f"💧 {t('nearby_sources', lang)}",
+                width="stretch",
+                key="citizen_quick_sources",
+                on_click=navigate_to,
+                kwargs={"page": "citizen", "tab": "sources", "rerun": False},
+            )
 
         st.markdown("### Recent Complaints")
         if not my_complaints:

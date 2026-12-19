@@ -28,7 +28,13 @@ from jalnexus.db import (
     log_activity,
     normalize_text,
 )
-from jalnexus.router import navigate_after_login, navigate_to, resolve_page_from_url
+from jalnexus.router import (
+    DASHBOARD_PAGES,
+    ROLE_TO_PAGE,
+    navigate_after_login,
+    navigate_to,
+    resolve_page_from_url,
+)
 
 EMAIL_REGEX = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
 MAX_LOGIN_ATTEMPTS = 5
@@ -330,6 +336,14 @@ def get_current_user() -> dict | None:
 
 
 def login_user_session(user: dict) -> None:
+    for key in (
+        "active_tab_citizen",
+        "active_tab_authority",
+        "active_tab_admin",
+        "last_submitted_ticket",
+        "officer_last_match",
+    ):
+        st.session_state.pop(key, None)
     st.session_state["auth_user_id"] = user["id"]
     st.session_state["auth_role"] = user["role"]
     st.session_state["login_failed_count"] = 0
@@ -350,9 +364,14 @@ def logout_user() -> None:
         "active_tab_citizen",
         "active_tab_authority",
         "active_tab_admin",
+        "last_submitted_ticket",
+        "officer_last_match",
+        "flash",
+        "route",
+        "landing_section",
     ):
         st.session_state.pop(key, None)
-    navigate_to("home", rerun=False)
+    navigate_to("login", rerun=False)
 
 
 def check_login_throttle() -> tuple[bool, int]:
@@ -463,15 +482,18 @@ def require_role(allowed_roles: tuple[str, ...]) -> dict | None:
     user = get_current_user()
     if not user:
         req_page, req_tab = resolve_page_from_url()
-        st.error("Please sign in to access this dashboard.")
-        if st.button("Go to Login", type="primary"):
-            navigate_to("login", next_page=req_page if req_page in ("citizen", "authority", "admin") else None, next_tab=req_tab)
+        next_page = req_page if req_page in DASHBOARD_PAGES else None
+        navigate_to("login", next_page=next_page, next_tab=req_tab, rerun=True)
         st.stop()
     if user["role"] not in allowed_roles:
         st.error("Access denied: you do not have permission to view this portal.")
-        if st.button("Return to My Dashboard", type="primary"):
-            login_user_session(user)
-            st.rerun()
+        st.button(
+            "Return to My Dashboard",
+            type="primary",
+            key="rbac_return_home",
+            on_click=navigate_to,
+            kwargs={"page": ROLE_TO_PAGE.get(user["role"], "home"), "tab": "overview", "rerun": False},
+        )
         st.stop()
 
     # Enforce mandatory password change for accounts on a temporary password
@@ -496,9 +518,7 @@ def require_role(allowed_roles: tuple[str, ...]) -> dict | None:
                     st.rerun()
                 else:
                     st.error(msg)
-        if st.button("Sign Out", key="forced_pw_signout"):
-            logout_user()
-            st.rerun()
+        st.button("Sign Out", key="forced_pw_signout", on_click=logout_user)
         st.stop()
 
     return user

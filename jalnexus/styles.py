@@ -509,6 +509,112 @@ def inject_global_styles(public_page: bool = False) -> None:
                 width: 100%;
             }}
         }}
+        /* Scoped styling for native-router navbar, sidebar brand, and footer buttons */
+        .st-key-jn_navbar_bar {{
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--jn-border);
+            border-radius: 16px;
+            padding: 0.45rem 0.9rem;
+            margin-bottom: 1.15rem;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+        }}
+        .st-key-jn_navbar_bar [data-testid="stVerticalBlock"] {{
+            gap: 0.25rem;
+        }}
+        .st-key-jn_nav_brand div.stButton > button,
+        .st-key-jn_sb_brand div.stButton > button {{
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: var(--jn-navy) !important;
+            font-size: 1.24rem !important;
+            font-weight: 800 !important;
+            letter-spacing: -0.02em !important;
+            padding: 0.1rem 0.2rem !important;
+            min-height: 36px !important;
+            justify-content: flex-start !important;
+            text-align: left !important;
+        }}
+        .st-key-jn_nav_brand div.stButton > button:hover,
+        .st-key-jn_sb_brand div.stButton > button:hover {{
+            opacity: 0.8 !important;
+            background: transparent !important;
+            transform: none !important;
+            box-shadow: none !important;
+        }}
+        .st-key-jn_sb_brand {{
+            padding-bottom: 0.45rem;
+        }}
+        .st-key-jn_nav_links div.stButton > button {{
+            min-height: 38px !important;
+            padding: 0.35rem 0.55rem !important;
+            border-radius: 10px !important;
+            font-size: 0.86rem !important;
+            font-weight: 600 !important;
+            border: none !important;
+            box-shadow: none !important;
+            white-space: nowrap !important;
+        }}
+        .st-key-jn_nav_links div.stButton > button[kind="secondary"] {{
+            background: transparent !important;
+            color: var(--jn-slate) !important;
+        }}
+        .st-key-jn_nav_links div.stButton > button[kind="secondary"]:hover {{
+            background: #F1F5F9 !important;
+            color: var(--jn-navy) !important;
+        }}
+        .st-key-jn_nav_links div.stButton > button[kind="primary"] {{
+            background: #E0F2FE !important;
+            color: #0369A1 !important;
+            font-weight: 700 !important;
+            transform: none !important;
+            box-shadow: none !important;
+        }}
+        .st-key-jn_nav_actions div.stButton > button {{
+            min-height: 38px !important;
+            padding: 0.35rem 0.65rem !important;
+            border-radius: 10px !important;
+            font-size: 0.85rem !important;
+            font-weight: 700 !important;
+            white-space: nowrap !important;
+        }}
+        .st-key-jn_nav_actions div.stButton > button[kind="secondary"] {{
+            background: #FFFFFF !important;
+            color: #0369A1 !important;
+            border: 1.5px solid #BAE6FD !important;
+        }}
+        .st-key-jn_nav_actions div.stButton > button[kind="secondary"]:hover {{
+            background: #F0F9FF !important;
+            border-color: #0284C7 !important;
+        }}
+        .st-key-jn_footer_nav {{
+            background: #0F172A;
+            padding: 0.1rem 2.2rem 0.2rem 2.2rem;
+            margin-top: -1px;
+        }}
+        .st-key-jn_footer_nav div.stButton > button {{
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: #CBD5E1 !important;
+            min-height: 32px !important;
+            padding: 0.15rem 0.35rem !important;
+            font-size: 0.84rem !important;
+            font-weight: 600 !important;
+            justify-content: flex-start !important;
+        }}
+        .st-key-jn_footer_nav div.stButton > button:hover {{
+            color: #7DD3FC !important;
+            background: rgba(255, 255, 255, 0.06) !important;
+            transform: none !important;
+        }}
+
+        @media (max-width: 768px) {{
+            .st-key-jn_footer_nav {{
+                padding: 0.25rem 1.2rem;
+            }}
+        }}
         </style>
         """,
         unsafe_allow_html=True,

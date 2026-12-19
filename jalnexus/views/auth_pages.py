@@ -90,11 +90,21 @@ def render_login_page() -> None:
 
         c1, c2 = st.columns(2)
         with c1:
-            if st.button("New citizen? Create Account", width="stretch", key="login_to_signup"):
-                navigate_to("signup")
+            st.button(
+                "New citizen? Create Account",
+                width="stretch",
+                key="login_to_signup",
+                on_click=navigate_to,
+                kwargs={"page": "signup", "rerun": False},
+            )
         with c2:
-            if st.button("← Back to Home", width="stretch", key="login_to_home"):
-                navigate_to("home")
+            st.button(
+                "← Back to Home",
+                width="stretch",
+                key="login_to_home",
+                on_click=navigate_to,
+                kwargs={"page": "home", "rerun": False},
+            )
 
         demo_creds = get_local_demo_credentials()
         if demo_creds:
@@ -207,8 +217,18 @@ def render_signup_page() -> None:
 
         c1, c2 = st.columns(2)
         with c1:
-            if st.button("Already registered? Sign In", width="stretch", key="signup_to_login"):
-                navigate_to("login")
+            st.button(
+                "Already registered? Sign In",
+                width="stretch",
+                key="signup_to_login",
+                on_click=navigate_to,
+                kwargs={"page": "login", "rerun": False},
+            )
         with c2:
-            if st.button("← Back to Home", width="stretch", key="signup_to_home"):
-                navigate_to("home")
+            st.button(
+                "← Back to Home",
+                width="stretch",
+                key="signup_to_home",
+                on_click=navigate_to,
+                kwargs={"page": "home", "rerun": False},
+            )

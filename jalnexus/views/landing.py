@@ -2,10 +2,10 @@
 
 import streamlit as st
 
-from jalnexus.auth import validate_email
+from jalnexus.auth import get_current_user, logout_user, validate_email
 from jalnexus.config import APP_NAME, APP_TAGLINE
 from jalnexus.db import get_public_stats, normalize_text, save_contact_message
-from jalnexus.router import navigate_to
+from jalnexus.router import ROLE_TO_PAGE, navigate_to
 from jalnexus.styles import brand_logo_html
 
 
@@ -74,12 +74,13 @@ def render_public_navbar(active_page: str = "home") -> None:
     """
     Consistent global SaaS navigation bar rendered on every public page
     (Home, About, How It Works, Features, Contact, Login, Sign Up).
-    Uses real `<a href="?page=..." target="_self">` links so:
-      - Clicking the JalNexus logo always returns to Home (`?page=home`).
-      - Browser Back/Forward history works natively.
-      - Browser Refresh and direct URLs restore the exact page.
-      - Zero Streamlit button-key conflicts or double-click issues.
+    Uses native Streamlit buttons routed through `navigate_to()` so:
+      - Zero full-page reloads (preserves `st.session_state`, login session, and lockout timers).
+      - Clicking the JalNexus logo returns to Home (or role dashboard when signed in).
+      - URL query params stay synced for Refresh and browser Back/Forward history.
+      - Single centralized navigation mechanism across the entire application.
     """
+    current_user = get_current_user()
     nav_links = [
         ("home", "Home"),
         ("about", "About"),
@@ -87,32 +88,89 @@ def render_public_navbar(active_page: str = "home") -> None:
         ("features", "Features"),
         ("contact", "Contact"),
     ]
-    links_html = "".join(
-        f'<a href="?page={slug}" target="_self" '
-        f'class="jn-nav-link {"active" if active_page == slug else ""}">{label}</a>'
-        for slug, label in nav_links
-    )
-    login_cls = "jn-nav-btn-outline active" if active_page == "login" else "jn-nav-btn-outline"
-    signup_cls = "jn-nav-btn-primary active" if active_page == "signup" else "jn-nav-btn-primary"
 
-    st.markdown(
-        f"""
-        <nav class="jn-navbar" aria-label="Main Navigation">
-            <a href="?page=home" target="_self" class="jn-brand-link" title="Go to JalNexus Home">
-                {brand_logo_html(28)}
-                <span>Jal<span class="accent">Nexus</span></span>
-            </a>
-            <div class="jn-nav-links">
-                {links_html}
-            </div>
-            <div class="jn-nav-actions">
-                <a href="?page=login" target="_self" class="{login_cls}">Login</a>
-                <a href="?page=signup" target="_self" class="{signup_cls}">Sign Up</a>
-            </div>
-        </nav>
-        """,
-        unsafe_allow_html=True,
-    )
+    with st.container(key="jn_navbar_bar"):
+        brand_col, links_col, actions_col = st.columns([1.35, 3.35, 1.55], gap="small")
+
+        with brand_col:
+            with st.container(key="jn_nav_brand"):
+                l_col, t_col = st.columns([0.28, 0.72], gap="small")
+                with l_col:
+                    st.markdown(
+                        f'<div style="display:flex;align-items:center;height:38px;">{brand_logo_html(28)}</div>',
+                        unsafe_allow_html=True,
+                    )
+                with t_col:
+                    brand_target = ROLE_TO_PAGE.get(current_user["role"], "home") if current_user else "home"
+                    brand_tab = "overview" if current_user else None
+                    st.button(
+                        "JalNexus",
+                        key="pub_nav_brand",
+                        width="stretch",
+                        help="Return to Home",
+                        on_click=navigate_to,
+                        kwargs={"page": brand_target, "tab": brand_tab, "rerun": False},
+                    )
+
+        with links_col:
+            with st.container(key="jn_nav_links"):
+                l_cols = st.columns([0.85, 0.85, 1.25, 0.98, 0.95], gap="small")
+                for col, (slug, label) in zip(l_cols, nav_links):
+                    is_active = active_page == slug
+                    with col:
+                        st.button(
+                            label,
+                            key=f"pub_nav_{slug}",
+                            type="primary" if is_active else "secondary",
+                            width="stretch",
+                            on_click=navigate_to,
+                            kwargs={"page": slug, "rerun": False},
+                        )
+
+        with actions_col:
+            with st.container(key="jn_nav_actions"):
+                a1, a2 = st.columns(2, gap="small")
+                if current_user:
+                    with a1:
+                        st.button(
+                            "Dashboard",
+                            key="pub_nav_dashboard",
+                            type="primary",
+                            width="stretch",
+                            on_click=navigate_to,
+                            kwargs={
+                                "page": ROLE_TO_PAGE.get(current_user["role"], "home"),
+                                "tab": "overview",
+                                "rerun": False,
+                            },
+                        )
+                    with a2:
+                        st.button(
+                            "Sign Out",
+                            key="pub_nav_logout",
+                            type="secondary",
+                            width="stretch",
+                            on_click=logout_user,
+                        )
+                else:
+                    with a1:
+                        st.button(
+                            "Login",
+                            key="pub_nav_login",
+                            type="secondary",
+                            width="stretch",
+                            on_click=navigate_to,
+                            kwargs={"page": "login", "rerun": False},
+                        )
+                    with a2:
+                        st.button(
+                            "Sign Up",
+                            key="pub_nav_signup",
+                            type="primary",
+                            width="stretch",
+                            on_click=navigate_to,
+                            kwargs={"page": "signup", "rerun": False},
+                        )
 
 
 def render_landing_page() -> None:
@@ -154,11 +212,22 @@ def render_landing_page() -> None:
             )
             c1, c2 = st.columns([1, 1.2])
             with c1:
-                if st.button("Get Started", type="primary", key="hero_cta_start", width="stretch"):
-                    navigate_to("signup")
+                st.button(
+                    "Get Started",
+                    type="primary",
+                    key="hero_cta_start",
+                    width="stretch",
+                    on_click=navigate_to,
+                    kwargs={"page": "signup", "rerun": False},
+                )
             with c2:
-                if st.button("Explore How It Works", key="hero_cta_how", width="stretch"):
-                    navigate_to("how")
+                st.button(
+                    "Explore How It Works",
+                    key="hero_cta_how",
+                    width="stretch",
+                    on_click=navigate_to,
+                    kwargs={"page": "how", "rerun": False},
+                )
         with h_right:
             st.markdown(_hero_svg_illustration(), unsafe_allow_html=True)
         st.markdown("</div>", unsafe_allow_html=True)
@@ -175,8 +244,12 @@ def render_landing_page() -> None:
         )
     else:
         st.info(section_labels.get(section, "Welcome to JalNexus"))
-        if st.button("← Back to Home", key="section_back_home"):
-            navigate_to("home")
+        st.button(
+            "← Back to Home",
+            key="section_back_home",
+            on_click=navigate_to,
+            kwargs={"page": "home", "rerun": False},
+        )
 
     # THE PROBLEM & SOLUTION
     if section in ("home", "about"):
@@ -386,18 +459,29 @@ def render_landing_page() -> None:
             )
             cta1, cta2 = st.columns(2)
             with cta1:
-                if st.button("Citizen Sign Up", type="primary", key="footer_signup", width="stretch"):
-                    navigate_to("signup")
+                st.button(
+                    "Citizen Sign Up",
+                    type="primary",
+                    key="footer_signup",
+                    width="stretch",
+                    on_click=navigate_to,
+                    kwargs={"page": "signup", "rerun": False},
+                )
             with cta2:
-                if st.button("Portal Login", key="footer_login", width="stretch"):
-                    navigate_to("login")
+                st.button(
+                    "Portal Login",
+                    key="footer_login",
+                    width="stretch",
+                    on_click=navigate_to,
+                    kwargs={"page": "login", "rerun": False},
+                )
 
-    # FOOTER
+    # FOOTER (links use centralized navigate_to() to preserve session state)
     st.markdown(
         f"""
-        <div class="jn-footer">
+        <div class="jn-footer" style="border-bottom-left-radius:0; border-bottom-right-radius:0; margin-bottom:0; padding-bottom:1.1rem;">
             <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1.5rem;">
-                <div style="max-width:440px;">
+                <div style="max-width:460px;">
                     <h4>💧 {APP_NAME}</h4>
                     <p style="margin:0; color:#94A3B8;">{APP_TAGLINE}</p>
                     <p style="margin:0.65rem 0 0 0; font-size:0.8rem; color:#64748B;">
@@ -406,24 +490,46 @@ def render_landing_page() -> None:
                     </p>
                 </div>
                 <div>
-                    <h4>Platform Portals</h4>
-                    <p style="margin:0; color:#94A3B8;">
-                        <a href="?page=home" target="_self" style="color:#CBD5E1;text-decoration:none;">Home</a> •
-                        <a href="?page=about" target="_self" style="color:#CBD5E1;text-decoration:none;">About</a> •
-                        <a href="?page=how" target="_self" style="color:#CBD5E1;text-decoration:none;">How It Works</a><br/>
-                        <a href="?page=features" target="_self" style="color:#CBD5E1;text-decoration:none;">Features</a> •
-                        <a href="?page=contact" target="_self" style="color:#CBD5E1;text-decoration:none;">Contact</a><br/>
-                        <a href="?page=login" target="_self" style="color:#7DD3FC;text-decoration:none;">Login</a> •
-                        <a href="?page=signup" target="_self" style="color:#7DD3FC;text-decoration:none;">Sign Up</a>
-                    </p>
-                </div>
-                <div>
                     <h4>Built With</h4>
                     <p style="margin:0; color:#94A3B8;">Python • Streamlit • SQLite<br/>
                        Plotly Analytics • bcrypt Security</p>
                 </div>
             </div>
-            <hr style="border:none; border-top:1px solid #1E293B; margin:1.25rem 0 0.85rem 0;"/>
+            <hr style="border:none; border-top:1px solid #1E293B; margin:1.1rem 0 0.25rem 0;"/>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    with st.container(key="jn_footer_nav"):
+        f_cols = st.columns([0.85, 0.85, 1.15, 0.95, 0.9, 0.85, 0.95], gap="small")
+        footer_items = [
+            ("home", "Home"),
+            ("about", "About"),
+            ("how", "How It Works"),
+            ("features", "Features"),
+            ("contact", "Contact"),
+            ("login", "Login"),
+            ("signup", "Sign Up"),
+        ]
+        for col, (slug, label) in zip(f_cols, footer_items):
+            with col:
+                if slug in ("login", "signup"):
+                    cur = get_current_user()
+                    f_target = ROLE_TO_PAGE.get(cur["role"], "home") if cur else slug
+                    f_tab = "overview" if cur else None
+                else:
+                    f_target = slug
+                    f_tab = None
+                st.button(
+                    label,
+                    key=f"footer_nav_{slug}",
+                    width="stretch",
+                    on_click=navigate_to,
+                    kwargs={"page": f_target, "tab": f_tab, "rerun": False},
+                )
+    st.markdown(
+        """
+        <div class="jn-footer" style="border-top-left-radius:0; border-top-right-radius:0; margin-top:0; padding-top:0.4rem; padding-bottom:1.25rem;">
             <div style="font-size:0.8rem; color:#64748B;">
                 © 2026 JalNexus Hackathon Prototype. All demonstration data is clearly labelled.
             </div>
